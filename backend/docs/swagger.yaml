@@ -1,0 +1,236 @@
+basePath: /api
+definitions:
+  models.CreateDocumentRequest:
+    properties:
+      number:
+        type: string
+    required:
+    - number
+    type: object
+  models.Document:
+    properties:
+      blocklisted:
+        type: boolean
+      created_at:
+        type: string
+      id:
+        type: integer
+      number:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.DocumentListResponse:
+    properties:
+      documents:
+        items:
+          $ref: '#/definitions/models.Document'
+        type: array
+      page:
+        type: integer
+      page_size:
+        type: integer
+      total:
+        type: integer
+    type: object
+  models.UpdateDocumentRequest:
+    properties:
+      blocklisted:
+        type: boolean
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@neoway.com
+    name: API Support
+  description: API para gerenciamento de CPF/CNPJ com blocklist
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://swagger.io/terms/
+  title: Neoway API
+  version: "1.0"
+paths:
+  /documents:
+    get:
+      description: Retorna lista paginada de documentos com filtros opcionais
+      parameters:
+      - default: 1
+        description: Número da página
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Tamanho da página
+        in: query
+        name: page_size
+        type: integer
+      - default: id
+        description: Campo para ordenação
+        in: query
+        name: order_by
+        type: string
+      - default: ASC
+        description: Direção da ordenação (ASC/DESC)
+        in: query
+        name: order_dir
+        type: string
+      - description: Filtrar por status de blocklist
+        in: query
+        name: blocklisted
+        type: boolean
+      - description: Buscar por número do documento
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.DocumentListResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Listar documentos
+      tags:
+      - documents
+    post:
+      consumes:
+      - application/json
+      description: Cria um novo CPF/CNPJ no sistema
+      parameters:
+      - description: Dados do documento
+        in: body
+        name: document
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateDocumentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Document'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Criar novo documento
+      tags:
+      - documents
+  /documents/{id}:
+    delete:
+      description: Remove um documento do sistema
+      parameters:
+      - description: ID do documento
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: ""
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Deletar documento
+      tags:
+      - documents
+    get:
+      description: Retorna um documento específico pelo ID
+      parameters:
+      - description: ID do documento
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Document'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Buscar documento por ID
+      tags:
+      - documents
+    put:
+      consumes:
+      - application/json
+      description: Atualiza um documento existente (geralmente usado para alterar
+        status de blocklist)
+      parameters:
+      - description: ID do documento
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Dados para atualização
+        in: body
+        name: document
+        required: true
+        schema:
+          $ref: '#/definitions/models.UpdateDocumentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Document'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Atualizar documento
+      tags:
+      - documents
+  /status:
+    get:
+      description: Retorna informações sobre o status do sistema, uptime e contador
+        de queries
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Status do sistema
+      tags:
+      - status
+schemes:
+- http
+swagger: "2.0"
