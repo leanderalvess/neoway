@@ -7,6 +7,7 @@ WORKDIR /app
 RUN apk add --no-cache git
 
 # Copia go.mod primeiro
+COPY .npmrc ./
 COPY go.mod ./
 
 # Copia o código fonte

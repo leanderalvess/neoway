@@ -4,6 +4,7 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 # Copia os arquivos de dependências
+COPY .npmrc ./
 COPY package*.json ./
 
 # Instala as dependências
